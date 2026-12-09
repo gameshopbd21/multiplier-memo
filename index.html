@@ -34,8 +34,32 @@ code{color:#8ff0c8}footer{color:#7f93ba;padding:34px 0;line-height:1.6}.pill{dis
 <div class="memo" id="memo">Press “Generate audit memo”.</div>
 <p><small>*A split or multiplier change alone does not create profit. Market price movement is separate. Sample data only — not financial advice, not an offer to buy or sell any security.</small></p></section>
 </div>
-<footer>Built for Base Stocks Maxxing Season. Designed to read public Base tokenized-stock multiplier data and explain it to humans and agents. It does not enable trading, custody funds, or sign transactions.<br>X: @ShohanHossain_4 · Track: Agentic Stock Finance</footer>
-</div><script src="agent.js"></script><script>
+<footer>Built for Base Stocks Maxxing Season. Designed to read public Base tokenized-stock multiplier data and explain it to humans and agents. It does not enable trading, custody funds, or sign transactions.<br>X: @ShohanHossain_4 · Track: Agentic Stock Finance · Status: read-only demo, sample data, no contract deployment claimed</footer>
+</div><script>
+(function(root){
+const EVENTS={split:{label:'4-for-1 stock split',factor:4,verb:'split into four'},dividend:{label:'dividend reinvested into the multiplier',factor:1.008,verb:'grew by 0.8% through a reinvested dividend'},reverse:{label:'1-for-5 reverse split',factor:0.2,verb:'consolidated five-for-one'}};
+function explain(input){
+ const tokens=Math.max(0,Number(input.tokens)||0),cost=Math.max(0,Number(input.costBasis)||0),before=Math.max(0.0001,Number(input.multiplierBefore)||1);
+ const ev=EVENTS[input.event]||EVENTS.split, after=before*ev.factor;
+ const sharesBefore=tokens*before,sharesAfter=tokens*after;
+ const cpsBefore=sharesBefore?cost/sharesBefore:0,cpsAfter=sharesAfter?cost/sharesAfter:0;
+ const memo=[
+  `MULTIPLIER MEMO — ${input.stock}`,
+  ``,
+  `What happened: a ${ev.label}. The token multiplier moved from ${before.toFixed(4)} to ${after.toFixed(4)}.`,
+  `What it means for you: your ${tokens} tokens represented ${sharesBefore.toFixed(4)} effective shares before, and represent ${sharesAfter.toFixed(4)} effective shares after. Your position ${ev.verb}; you did not buy or sell anything.`,
+  `Cost-basis ledger: total cost basis stays $${cost.toFixed(2)}. Adjusted cost per effective share moves from $${cpsBefore.toFixed(2)} to $${cpsAfter.toFixed(2)}.`,
+  `Agent verdict: EXPLAINED — no action required. A multiplier change by itself is not profit or loss; only market price movement changes value.`,
+  `Safety: read-only explanation. No trading, no custody, no wallet signing. Sample data, not financial advice.`
+ ].join('\n');
+ return {effectiveSharesBefore:sharesBefore,effectiveSharesAfter:sharesAfter,adjustedCostPerShare:cpsAfter,memo,
+ json:{agent:'multiplier-memo',chain:'base',track:'agentic-stock-finance',stock:input.stock,event:input.event,multiplierBefore:before,multiplierAfter:after,effectiveSharesAfter:+sharesAfter.toFixed(6),totalCostBasisUsd:cost,adjustedCostPerShareUsd:+cpsAfter.toFixed(4),actionRequired:false,tradingEnabled:false}};
+}
+root.MultiplierMemo={explain,EVENTS};
+if(typeof module!=='undefined')module.exports={explain,EVENTS};
+})(typeof window!=='undefined'?window:globalThis);
+
+</script><script>
 function run(){const r=MultiplierMemo.explain({stock:stock.value,tokens:+tokens.value,costBasis:+cost.value,event:event.value,multiplierBefore:+before.value});
 shares.textContent=r.effectiveSharesAfter.toFixed(4);cps.textContent='$'+r.adjustedCostPerShare.toFixed(2);memo.textContent=r.memo+'\n\nJSON for agents:\n'+JSON.stringify(r.json,null,2);window._memo=memo.textContent}
 function copyMemo(){navigator.clipboard&&navigator.clipboard.writeText(window._memo||memo.textContent)}
