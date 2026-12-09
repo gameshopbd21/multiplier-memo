@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multiplier Memo — Agentic Stock Finance on Base</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#050914;color:#eef3ff}
+.wrap{max-width:1180px;margin:auto;padding:28px}header{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.logo{font-size:34px;font-weight:900;letter-spacing:-1px}.logo span{color:#4d8dff}.badge{border:1px solid #2b4a8f;color:#9fc0ff;padding:8px 12px;border-radius:999px}
+.hero{padding:54px 0 30px}.hero h1{font-size:clamp(38px,6vw,72px);line-height:.95;margin:0;max-width:850px}.hero p{color:#aebddd;font-size:20px;max-width:760px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:20px}@media(max-width:850px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(160deg,#0d1730,#08101f);border:1px solid #1e3466;border-radius:24px;padding:24px;box-shadow:0 20px 60px #0008}
+label{display:block;color:#9fc0ff;font-size:13px;font-weight:700;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.08em}
+input,select{width:100%;padding:14px;border-radius:14px;border:1px solid #29457f;background:#050b18;color:white;font-size:17px}
+button{margin-top:20px;width:100%;padding:16px;border:0;border-radius:16px;background:#0052ff;color:white;font-weight:900;font-size:17px;cursor:pointer}
+button.secondary{background:#14264d}.memo{white-space:pre-wrap;line-height:1.65;color:#dbe7ff;background:#050b18;border:1px solid #1e3466;border-radius:18px;padding:18px;min-height:260px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat{background:#0a1428;border:1px solid #1e3466;border-radius:16px;padding:14px}.stat b{font-size:22px;display:block}.stat small{color:#8ea6d6}
+code{color:#8ff0c8}footer{color:#7f93ba;padding:34px 0;line-height:1.6}.pill{display:inline-block;background:#10265a;color:#bcd4ff;padding:6px 10px;border-radius:999px;margin:4px}
+</style></head><body><div class="wrap">
+<header><div class="logo">Multiplier<span>Memo</span></div><div class="badge">Base Stocks Maxxing · Agentic Stock Finance</div></header>
+<section class="hero"><h1>Your stock token changed. Your agent explains exactly why.</h1>
+<p>Tokenized stocks on Base can change their multiplier after splits and reinvested dividends. Multiplier Memo turns that silent onchain change into a plain-English audit memo, an adjusted cost-basis ledger, and machine-readable JSON for other agents. Read-only. No trading. No wallet signing.</p>
+<span class="pill">Corporate-action agent</span><span class="pill">Cost-basis ledger</span><span class="pill">Agent-readable JSON</span><span class="pill">Paper simulation</span></section>
+<div class="grid">
+<section class="card"><h2>Ask the agent</h2>
+<label>Tokenized stock (sample)</label><select id="stock"><option>AAPLc — Apple</option><option>NVDAc — NVIDIA</option><option>TSLAc — Tesla</option><option>MSFTc — Microsoft</option></select>
+<label>Tokens held</label><input id="tokens" type="number" value="12.5" step="0.1" min="0">
+<label>Your total cost basis (USD)</label><input id="cost" type="number" value="3000" step="10" min="0">
+<label>Corporate action</label><select id="event"><option value="split">4-for-1 stock split</option><option value="dividend">Dividend reinvested (+0.8% multiplier)</option><option value="reverse">1-for-5 reverse split</option></select>
+<label>Multiplier before</label><input id="before" type="number" value="1" step="0.0001" min="0.0001">
+<button onclick="run()">Generate audit memo</button>
+<button class="secondary" onclick="copyMemo()">Copy memo + JSON</button></section>
+<section class="card"><h2>Agent memo</h2><div class="stats">
+<div class="stat"><small>Effective shares</small><b id="shares">—</b></div>
+<div class="stat"><small>Adjusted cost / share</small><b id="cps">—</b></div>
+<div class="stat"><small>Value change from event</small><b id="delta">$0*</b></div></div>
+<div class="memo" id="memo">Press “Generate audit memo”.</div>
+<p><small>*A split or multiplier change alone does not create profit. Market price movement is separate. Sample data only — not financial advice, not an offer to buy or sell any security.</small></p></section>
+</div>
+<footer>Built for Base Stocks Maxxing Season. Designed to read public Base tokenized-stock multiplier data and explain it to humans and agents. It does not enable trading, custody funds, or sign transactions.<br>X: @ShohanHossain_4 · Track: Agentic Stock Finance</footer>
+</div><script src="agent.js"></script><script>
+function run(){const r=MultiplierMemo.explain({stock:stock.value,tokens:+tokens.value,costBasis:+cost.value,event:event.value,multiplierBefore:+before.value});
+shares.textContent=r.effectiveSharesAfter.toFixed(4);cps.textContent='$'+r.adjustedCostPerShare.toFixed(2);memo.textContent=r.memo+'\n\nJSON for agents:\n'+JSON.stringify(r.json,null,2);window._memo=memo.textContent}
+function copyMemo(){navigator.clipboard&&navigator.clipboard.writeText(window._memo||memo.textContent)}
+run();
+</script></body></html>
